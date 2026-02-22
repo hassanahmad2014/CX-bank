@@ -4,231 +4,283 @@
 <meta charset="UTF-8">
 <title>CX Bank System</title>
 <style>
-body { margin:0; font-family: Arial, sans-serif; background: white; }
-header { background: repeating-linear-gradient(45deg,#000 0 20px,#0b1f3a 20px 40px); color: white; padding:20px; text-align:center; font-size:26px; font-weight:bold;}
-.container { padding:30px; text-align:center; }
-.card { background:#f4f4f4; padding:20px; margin:20px auto; width:500px; border-radius:10px; box-shadow:0 4px 10px rgba(0,0,0,0.15);}
-input,textarea,select{width:90%;padding:8px;margin:6px;border-radius:6px;border:1px solid #ccc;}
+body { margin:0; font-family:Arial; background:white; }
+header { background:#0b1f3a; color:white; padding:20px; text-align:center; font-size:24px; }
+.card { background:#f4f4f4; padding:20px; margin:20px auto; width:500px; border-radius:10px; box-shadow:0 4px 10px rgba(0,0,0,0.15); text-align:center;}
+input,select,textarea{width:90%;padding:8px;margin:6px;border-radius:6px;border:1px solid #ccc;}
 button{background:#0b1f3a;color:white;padding:8px 14px;margin:6px;border-radius:6px;border:none;cursor:pointer;}
 button:hover{background:black;}
 .hidden{display:none;}
-h2{margin-top:0;}
-.flagged{color:red;font-weight:bold;}
-.chat-box{width:90%;height:150px;border:1px solid #ccc;margin:6px auto;overflow-y:scroll;padding:6px;text-align:left;background:#fff;}
-.chat-msg{display:flex;justify-content:space-between;align-items:center;margin-bottom:2px;}
+.chat-box{height:150px;overflow-y:auto;background:white;border:1px solid #ccc;padding:5px;text-align:left;}
 </style>
 </head>
 <body>
-<header>💳 CX Bank System</header>
-<div class="container">
 
-<!-- LOGIN -->
+<header>💳 CX Bank System</header>
+
 <div id="loginCard" class="card">
 <h2>Login</h2>
-<input type="text" id="username" placeholder="Username"><br>
-<input type="password" id="password" placeholder="Password"><br>
+<input id="username" placeholder="Username">
+<input type="password" id="password" placeholder="Password">
 <button onclick="login()">Login</button>
 </div>
 
-<!-- USER DASHBOARD -->
 <div id="userCard" class="card hidden">
 <h2>Welcome <span id="displayUser"></span></h2>
-<p><b>Digital CX:</b> <span id="digitalBalance"></span></p>
-<p><b>Paper CX:</b> <span id="paperBalance"></span></p>
-<p><b>KD:</b> <span id="kdBalance"></span></p>
-<button onclick="openTransfer()">Transfer CX</button>
-<button onclick="convertToKD()">Convert CX → KD</button>
+<p>Digital CX: <span id="digitalBalance"></span></p>
+<p>Paper CX: <span id="paperBalance"></span></p>
+<p>KD: <span id="kdBalance"></span></p>
+<button onclick="openTransfer()">Transfer</button>
+<button onclick="openConvert()">Convert to KD</button>
 <button onclick="openMarket()">Marketplace</button>
 <button onclick="openChat()">Chat</button>
 <button onclick="logout()">Logout</button>
 </div>
 
-<!-- TRANSFER -->
 <div id="transferCard" class="card hidden">
-<h2>Transfer CX</h2>
-<input type="number" id="transferAmount" placeholder="Amount"><br>
+<h2>Transfer</h2>
+<input type="number" id="transferAmount" placeholder="Amount">
 <button onclick="digitalToPaper()">Digital → Paper</button>
-<button onclick="paperToDigital()">Paper → Digital</button><br>
-<button onclick="backToDashboard()">Back</button>
+<button onclick="paperToDigital()">Paper → Digital</button>
+<button onclick="back()">Back</button>
 </div>
 
-<!-- CONVERT TO KD -->
-<div id="kdCard" class="card hidden">
+<div id="convertCard" class="card hidden">
 <h2>Convert CX → KD</h2>
-<input type="number" id="cxToKD" placeholder="Amount of CX"><br>
-<select id="cxType">
-<option value="digital">Digital CX</option>
-<option value="paper">Paper CX</option>
-</select><br>
-<button onclick="convertCXtoKD()">Convert</button>
-<button onclick="backToDashboard()">Back</button>
+<input type="number" id="convertAmount" placeholder="Amount">
+<select id="convertType">
+<option value="digital">Digital</option>
+<option value="paper">Paper</option>
+</select>
+<button onclick="convertToKD()">Convert</button>
+<button onclick="back()">Back</button>
 </div>
 
-<!-- CHAT -->
-<div id="chatCard" class="card hidden">
-<h2>💬 Chat</h2>
-<div id="chatBox" class="chat-box"></div>
-<input type="text" id="chatInput" placeholder="Type a message..."><br>
-<button onclick="sendChat()">Send</button>
-<button onclick="backToDashboard()">Back</button>
-</div>
-
-<!-- MARKETPLACE -->
 <div id="marketCard" class="card hidden">
 <h2>Marketplace</h2>
-<h3>Add Item</h3>
-<input type="text" id="itemName" placeholder="Item Name"><br>
-<textarea id="itemDesc" placeholder="Description"></textarea><br>
-<input type="number" id="itemPrice" placeholder="Price in Digital CX"><br>
+<input id="itemName" placeholder="Item name">
+<textarea id="itemDesc" placeholder="Description"></textarea>
+<input type="number" id="itemPrice" placeholder="Price">
 <button onclick="postItem()">Post Item</button>
-<h3>Items For Sale</h3>
+<hr>
 <div id="marketList"></div>
-<button onclick="backToDashboard()">Back</button>
+<button onclick="back()">Back</button>
 </div>
 
-<!-- ADMIN PANEL -->
+<div id="chatCard" class="card hidden">
+<h2>Chat</h2>
+<div id="chatBox" class="chat-box"></div>
+<input id="chatInput" placeholder="Message">
+<button onclick="sendMessage()">Send</button>
+<button onclick="back()">Back</button>
+</div>
+
 <div id="adminCard" class="card hidden">
-<h2>👑 Admin Panel</h2>
+<h2>Admin Panel</h2>
 
 <h3>Create User</h3>
-<input type="text" id="newUser" placeholder="Username"><br>
-<input type="password" id="newPass" placeholder="Password"><br>
-<button onclick="createUser()">Create Account</button>
+<input id="newUser" placeholder="Username">
+<input id="newPass" placeholder="Password">
+<button onclick="createUser()">Create</button>
 
-<h3>Manage Users</h3>
-<select id="manageUserSelect"></select><br>
-<button onclick="kickUser()">Kick</button>
-<button onclick="banUser()">Ban</button>
-<button onclick="flagUser()">Flag</button>
-<button onclick="unflagUser()">Unflag</button><br>
-<input type="text" id="newPasswordInput" placeholder="New password">
-<button onclick="changePassword()">Change Password</button>
-<button onclick="assignCoAdmin()">Make Co-Admin</button>
-
-<h3>Give CX</h3>
-<input type="number" id="giveAmount" placeholder="Amount">
-<select id="giveType">
-<option value="digital">Digital CX</option>
-<option value="paper">Paper CX</option>
+<h3>Manage CX</h3>
+<select id="userSelect"></select>
+<input type="number" id="adminAmount" placeholder="Amount">
+<select id="adminType">
+<option value="digital">Digital</option>
+<option value="paper">Paper</option>
 <option value="kd">KD</option>
 </select>
-<select id="giveTarget">
-<option value="user">User</option>
-<option value="admin">Admin</option>
-<option value="market">Marketplace</option>
-</select><br>
-<button onclick="giveCX()">Give CX</button>
+<button onclick="addCX()">Add</button>
+<button onclick="removeCX()">Remove</button>
 
-<h3>Transaction Log</h3>
-<button onclick="clearTransactions()">Clear Transaction History</button>
-<div id="transactionLog" class="chat-box"></div>
-
-<h3>Chat Management</h3>
-<button onclick="openChatAdmin()">Open Chat as Admin</button>
-<button onclick="clearChat()">Clear Chat History</button>
-
-<h3>Marketplace Management</h3>
-<button onclick="clearMarketplace()">Clear All Marketplace Items</button>
+<h3>Transactions</h3>
+<div id="logBox" class="chat-box"></div>
+<button onclick="clearLogs()">Clear Logs</button>
 
 <button onclick="logout()">Logout</button>
 </div>
 
-</div>
-
 <script>
-// Initialization
 let currentUser=null;
-let loggedInUsers={};
 
-if(!localStorage.getItem("admin")) localStorage.setItem("admin",JSON.stringify({password:"hassan2014",coadmin:false,digital:0,paper:0,kd:0}));
+if(!localStorage.getItem("admin")){
+localStorage.setItem("admin",JSON.stringify({password:"hassan2014",digital:0,paper:0,kd:0}));
+}
 if(!localStorage.getItem("market")) localStorage.setItem("market",JSON.stringify([]));
 if(!localStorage.getItem("chat")) localStorage.setItem("chat",JSON.stringify([]));
-if(!localStorage.getItem("transactions")) localStorage.setItem("transactions",JSON.stringify([]));
+if(!localStorage.getItem("logs")) localStorage.setItem("logs",JSON.stringify([]));
 
-// Login
 function login(){
-    let u=username.value.trim(), p=password.value;
-    let user=JSON.parse(localStorage.getItem(u));
-    if(!user){ alert("User not found"); return; }
-    if(user.password!==p){ alert("Wrong password"); return; }
-    if(user.flagged){ alert("Account temporarily banned"); return; }
-    if(!user.digital) user.digital=0; if(!user.paper) user.paper=0; if(!user.kd) user.kd=0;
-    currentUser=u; loggedInUsers[u]=true;
-    loginCard.classList.add("hidden");
-    updateBalances();
-    if(u==="admin" || user.coadmin){ adminCard.classList.remove("hidden"); loadManageUsers(); loadTransactions(); } 
-    else { userCard.classList.remove("hidden"); displayUser.innerText=u; }
+let u=username.value;
+let p=password.value;
+let user=JSON.parse(localStorage.getItem(u));
+if(!user) return alert("User not found");
+if(user.password!==p) return alert("Wrong password");
+currentUser=u;
+loginCard.classList.add("hidden");
+if(u==="admin"){ adminCard.classList.remove("hidden"); loadUsers(); loadLogs();}
+else{ userCard.classList.remove("hidden"); displayUser.innerText=u; updateBalances();}
 }
 
-// Balances
 function updateBalances(){
-    let u=JSON.parse(localStorage.getItem(currentUser));
-    digitalBalance.innerText=u.digital; paperBalance.innerText=u.paper; kdBalance.innerText=u.kd;
+let u=JSON.parse(localStorage.getItem(currentUser));
+digitalBalance.innerText=u.digital;
+paperBalance.innerText=u.paper;
+kdBalance.innerText=u.kd;
 }
 
-// Transfer CX
-function openTransfer(){ userCard.classList.add("hidden"); transferCard.classList.remove("hidden"); }
-function digitalToPaper(){ let amt=parseFloat(transferAmount.value); let u=JSON.parse(localStorage.getItem(currentUser));
-if(amt>u.digital){ alert("Not enough Digital CX"); return; } u.digital-=amt; u.paper+=amt; localStorage.setItem(currentUser,JSON.stringify(u)); updateBalances(); logTransaction(`${currentUser} transferred ${amt} Digital → Paper`);}
-function paperToDigital(){ let amt=parseFloat(transferAmount.value); let u=JSON.parse(localStorage.getItem(currentUser));
-if(amt>u.paper){ alert("Not enough Paper CX"); return; } u.paper-=amt; u.digital+=amt; localStorage.setItem(currentUser,JSON.stringify(u)); updateBalances(); logTransaction(`${currentUser} transferred ${amt} Paper → Digital`);}
-
-// Convert to KD
-function convertToKD(){ userCard.classList.add("hidden"); kdCard.classList.remove("hidden"); }
-function convertCXtoKD(){
-    let amt=parseFloat(cxToKD.value); let type=cxType.value;
-    let u=JSON.parse(localStorage.getItem(currentUser));
-    if(type==="digital" && amt>u.digital){ alert("Not enough Digital CX"); return; }
-    if(type==="paper" && amt>u.paper){ alert("Not enough Paper CX"); return; }
-    if(type==="digital"){ u.digital-=amt; u.kd+=amt; }
-    else{ u.paper-=amt; u.kd+=amt; }
-    localStorage.setItem(currentUser,JSON.stringify(u));
-    updateBalances();
-    logTransaction(`${currentUser} converted ${amt} ${type} → KD`);
-    alert("Conversion complete"); backToDashboard();
+function createUser(){
+if(localStorage.getItem(newUser.value)) return alert("User exists");
+localStorage.setItem(newUser.value,JSON.stringify({password:newPass.value,digital:0,paper:0,kd:0}));
+alert("Created");
+loadUsers();
 }
 
-// Marketplace
-function openMarket(){ userCard.classList.add("hidden"); marketCard.classList.remove("hidden"); loadMarket(); }
-function postItem(){ let n=itemName.value,d=itemDesc.value,p=parseFloat(itemPrice.value)||0;
-let m=JSON.parse(localStorage.getItem("market")); m.push({seller:currentUser,name:n,desc:d,price:p}); localStorage.setItem("market",JSON.stringify(m));
-loadMarket(); logTransaction(`${currentUser} added marketplace item ${n}`);}
-function loadMarket(){ let m=JSON.parse(localStorage.getItem("market")); marketList.innerHTML="";
-m.forEach((item,i)=>{ marketList.innerHTML+=`<div><b>${item.name}</b><br>${item.desc}<br>Price:${item.price} Digital CX<br>Seller:${item.seller}<hr></div>`; });}
+function loadUsers(){
+userSelect.innerHTML="";
+for(let i=0;i<localStorage.length;i++){
+let key=localStorage.key(i);
+if(key!=="market" && key!=="chat" && key!=="logs"){
+userSelect.innerHTML+=`<option>${key}</option>`;
+}}
+}
 
-// Chat
-function openChat(){ userCard.classList.add("hidden"); chatCard.classList.remove("hidden"); loadChat(); }
-function openChatAdmin(){ adminCard.classList.add("hidden"); chatCard.classList.remove("hidden"); loadChat(true); }
-function sendChat(){ let msg=chatInput.value.trim(); if(!msg) return; let c=JSON.parse(localStorage.getItem("chat")); c.push({user:currentUser,msg:msg,time:new Date().toLocaleTimeString()}); localStorage.setItem("chat",JSON.stringify(c)); chatInput.value=""; loadChat();}
-function loadChat(isAdmin=false){ let c=JSON.parse(localStorage.getItem("chat")); chatBox.innerHTML=""; c.forEach((m,i)=>{ let del=isAdmin?` <button onclick="deleteChat(${i})">Delete</button>`:""; chatBox.innerHTML+=`<div class="chat-msg"><span><b>${m.user}</b> [${m.time}]: ${m.msg}</span>${del}</div>`;}); chatBox.scrollTop=chatBox.scrollHeight;}
-function deleteChat(i){ let c=JSON.parse(localStorage.getItem("chat")); c.splice(i,1); localStorage.setItem("chat",JSON.stringify(c)); loadChat(true);}
-function clearChat(){ localStorage.setItem("chat",JSON.stringify([])); loadChat(true);}
+function addCX(){
+let u=userSelect.value;
+let amt=parseFloat(adminAmount.value);
+let type=adminType.value;
+let user=JSON.parse(localStorage.getItem(u));
+user[type]+=amt;
+localStorage.setItem(u,JSON.stringify(user));
+log(`Admin added ${amt} ${type} to ${u}`);
+loadLogs();
+}
 
-// Admin
-function createUser(){ let u=newUser.value.trim(),p=newPass.value; if(!u||!p){ alert("Fill all fields"); return; } if(localStorage.getItem(u)){ alert("User exists"); return; } localStorage.setItem(u,JSON.stringify({password:p,digital:0,paper:0,kd:0,coadmin:false})); alert("User created"); loadManageUsers();}
-function loadManageUsers(){ manageUserSelect.innerHTML=""; for(let i=0;i<localStorage.length;i++){ let k=localStorage.key(i); if(k!=="admin" && k!=="market" && k!=="chat" && k!=="transactions"){ let u=JSON.parse(localStorage.getItem(k)); let s=u.flagged?"(FLAGGED)":"",co=u.coadmin?"(Co-Admin)":""; manageUserSelect.innerHTML+=`<option value="${k}">${k} ${s} ${co}</option>`; }}}
-function kickUser(){ let u=manageUserSelect.value; if(!u) return; if(loggedInUsers[u]){ loggedInUsers[u]=false; alert(`${u} kicked.`); if(u===currentUser) logout(); } logTransaction(`Admin kicked ${u}`);}
-function banUser(){ let u=manageUserSelect.value; if(!u) return; localStorage.removeItem(u); loadManageUsers(); logTransaction(`Admin banned ${u}`);}
-function flagUser(){ let u=manageUserSelect.value; if(!u) return; let user=JSON.parse(localStorage.getItem(u)); user.flagged=true; localStorage.setItem(u,JSON.stringify(user)); loadManageUsers(); logTransaction(`Admin flagged ${u}`);}
-function unflagUser(){ let u=manageUserSelect.value; if(!u) return; let user=JSON.parse(localStorage.getItem(u)); delete user.flagged; localStorage.setItem(u,JSON.stringify(user)); loadManageUsers(); logTransaction(`Admin unflagged ${u}`);}
-function changePassword(){ let u=manageUserSelect.value,np=newPasswordInput.value.trim(); if(!u||!np){ alert("Enter user and password"); return; } let user=JSON.parse(localStorage.getItem(u)); user.password=np; localStorage.setItem(u,JSON.stringify(user)); alert(`${u}'s password changed`); logTransaction(`Admin changed password of ${u}`); newPasswordInput.value="";}
-function assignCoAdmin(){ let u=manageUserSelect.value; if(!u) return; let user=JSON.parse(localStorage.getItem(u)); user.coadmin=!user.coadmin; localStorage.setItem(u,JSON.stringify(user)); loadManageUsers(); logTransaction(`Admin toggled Co-Admin for ${u}`);}
+function removeCX(){
+let u=userSelect.value;
+let amt=parseFloat(adminAmount.value);
+let type=adminType.value;
+let user=JSON.parse(localStorage.getItem(u));
+if(user[type]<amt) return alert("Not enough balance");
+user[type]-=amt;
+localStorage.setItem(u,JSON.stringify(user));
+log(`Admin removed ${amt} ${type} from ${u}`);
+loadLogs();
+}
 
-// Give CX
-function giveCX(){ let amt=parseFloat(giveAmount.value),type=giveType.value,target=giveTarget.value; if(!amt){ alert("Enter amount"); return; }
-if(target==="user"){ let u=manageUserSelect.value; let user=JSON.parse(localStorage.getItem(u)); user[type]+=amt; localStorage.setItem(u,JSON.stringify(user)); alert(`${amt} ${type} given to ${u}`); logTransaction(`Admin gave ${amt} ${type} to ${u}`);}
-else if(target==="admin"){ let a=JSON.parse(localStorage.getItem("admin")); a[type]+=amt; localStorage.setItem("admin",JSON.stringify(a)); alert(`${amt} ${type} given to admin`); logTransaction(`Admin gave ${amt} ${type} to admin`);}
-else if(target==="market"){ let m=JSON.parse(localStorage.getItem("market")); m.push({seller:"market",name:"CX Gift",desc:"Added by Admin",price:amt}); localStorage.setItem("market",JSON.stringify(m)); alert(`${amt} ${type} added to Marketplace`); logTransaction(`Admin added ${amt} ${type} to Marketplace`);}
-loadBalancesAll();}
-function loadBalancesAll(){ if(currentUser) updateBalances(); }
-function clearTransactions(){ localStorage.setItem("transactions",JSON.stringify([])); loadTransactions();}
-function logTransaction(msg){ let t=JSON.parse(localStorage.getItem("transactions")); t.push(`[${new Date().toLocaleString()}] ${msg}`); localStorage.setItem("transactions",JSON.stringify(t)); loadTransactions();}
-function loadTransactions(){ let t=JSON.parse(localStorage.getItem("transactions")); transactionLog.innerHTML=""; t.forEach(x=>{ transactionLog.innerHTML+=x+"<br>";});}
-function clearMarketplace(){ localStorage.setItem("market",JSON.stringify([])); logTransaction("Admin cleared all marketplace items."); alert("All marketplace items removed.");}
+function postItem(){
+let market=JSON.parse(localStorage.getItem("market"));
+market.push({seller:currentUser,name:itemName.value,desc:itemDesc.value,price:parseFloat(itemPrice.value)});
+localStorage.setItem("market",JSON.stringify(market));
+log(`${currentUser} posted item ${itemName.value}`);
+loadMarket();
+}
 
-// Back / Logout
-function backToDashboard(){ transferCard.classList.add("hidden"); kdCard.classList.add("hidden"); chatCard.classList.add("hidden"); userCard.classList.remove("hidden"); adminCard.classList.remove("hidden");}
-function logout(){ loggedInUsers[currentUser]=false; location.reload();}
+function loadMarket(){
+let market=JSON.parse(localStorage.getItem("market"));
+marketList.innerHTML="";
+market.forEach((item,i)=>{
+marketList.innerHTML+=`
+<div>
+<b>${item.name}</b><br>
+${item.desc}<br>
+Price: ${item.price}<br>
+<select id="buyType${i}">
+<option value="digital">Digital</option>
+<option value="paper">Paper</option>
+</select>
+<button onclick="buyItem(${i})">Buy</button>
+<hr>
+</div>`;
+});
+}
+
+function buyItem(i){
+let market=JSON.parse(localStorage.getItem("market"));
+let item=market[i];
+let type=document.getElementById("buyType"+i).value;
+let buyer=JSON.parse(localStorage.getItem(currentUser));
+if(buyer[type]<item.price) return alert("Not enough balance");
+buyer[type]-=item.price;
+localStorage.setItem(currentUser,JSON.stringify(buyer));
+let seller=JSON.parse(localStorage.getItem(item.seller));
+seller[type]+=item.price;
+localStorage.setItem(item.seller,JSON.stringify(seller));
+market.splice(i,1);
+localStorage.setItem("market",JSON.stringify(market));
+log(`${currentUser} bought ${item.name} from ${item.seller}`);
+loadMarket();
+updateBalances();
+}
+
+function openMarket(){ userCard.classList.add("hidden"); marketCard.classList.remove("hidden"); loadMarket();}
+function openTransfer(){ userCard.classList.add("hidden"); transferCard.classList.remove("hidden");}
+function openConvert(){ userCard.classList.add("hidden"); convertCard.classList.remove("hidden");}
+function openChat(){ userCard.classList.add("hidden"); chatCard.classList.remove("hidden"); loadChat();}
+function back(){ transferCard.classList.add("hidden"); convertCard.classList.add("hidden"); marketCard.classList.add("hidden"); chatCard.classList.add("hidden"); userCard.classList.remove("hidden");}
+
+function digitalToPaper(){
+let amt=parseFloat(transferAmount.value);
+let u=JSON.parse(localStorage.getItem(currentUser));
+if(u.digital<amt) return alert("Not enough");
+u.digital-=amt; u.paper+=amt;
+localStorage.setItem(currentUser,JSON.stringify(u));
+updateBalances();
+log(`${currentUser} transferred digital→paper`);
+}
+
+function paperToDigital(){
+let amt=parseFloat(transferAmount.value);
+let u=JSON.parse(localStorage.getItem(currentUser));
+if(u.paper<amt) return alert("Not enough");
+u.paper-=amt; u.digital+=amt;
+localStorage.setItem(currentUser,JSON.stringify(u));
+updateBalances();
+log(`${currentUser} transferred paper→digital`);
+}
+
+function convertToKD(){
+let amt=parseFloat(convertAmount.value);
+let type=convertType.value;
+let u=JSON.parse(localStorage.getItem(currentUser));
+if(u[type]<amt) return alert("Not enough");
+u[type]-=amt; u.kd+=amt;
+localStorage.setItem(currentUser,JSON.stringify(u));
+updateBalances();
+log(`${currentUser} converted to KD`);
+}
+
+function sendMessage(){
+let chat=JSON.parse(localStorage.getItem("chat"));
+chat.push(`${currentUser}: ${chatInput.value}`);
+localStorage.setItem("chat",JSON.stringify(chat));
+chatInput.value="";
+loadChat();
+}
+
+function loadChat(){
+let chat=JSON.parse(localStorage.getItem("chat"));
+chatBox.innerHTML=chat.join("<br>");
+}
+
+function log(msg){
+let logs=JSON.parse(localStorage.getItem("logs"));
+logs.push(msg);
+localStorage.setItem("logs",JSON.stringify(logs));
+}
+
+function loadLogs(){
+let logs=JSON.parse(localStorage.getItem("logs"));
+logBox.innerHTML=logs.join("<br>");
+}
+
+function clearLogs(){
+localStorage.setItem("logs",JSON.stringify([]));
+loadLogs();
+}
+
+function logout(){ location.reload(); }
 </script>
 </body>
 </html>
